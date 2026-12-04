@@ -220,6 +220,13 @@ provider: `coverPoster` fills Poster, `background` Background, `clearLogo`
 Logo and `backgroundSquare` Square Art. `banner` is accepted in the response
 and then dropped, so there's no point sending it.
 
+The Edit dialog's Poster, Background, Logo and Square Art lists come from the
+**primary** provider only. Opening one makes Plex call the primary's `/images`;
+an additional provider in the same agent is never asked. All an additional
+provider's art can do is fill a slot that's empty, with its first image. So a
+separate artwork-only provider can't offer choices; the art has to come from
+the primary, which is why fanart.tv is built into this one.
+
 ## Rating keys are yours, but constrain them
 
 Plex treats the rating key as an opaque string and round-trips it. It becomes

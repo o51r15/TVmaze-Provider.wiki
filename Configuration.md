@@ -35,6 +35,53 @@ ERROR tvmaze_provider.tvmaze: TVmaze rejected TVMAZE_API_USER/TVMAZE_API_KEY; co
 Neither value is ever logged, echoed in a response, or written to disk.
 `/health` reports only whether they're set, as `apiKeyConfigured`.
 
+## fanart.tv artwork (optional)
+
+| Variable | Default | What it does |
+|---|---|---|
+| `FANART_API_KEY` | | A fanart.tv project API key. Turns the artwork on |
+| `FANART_CLIENT_KEY` | | A fanart.tv VIP member's personal key, sent along with it |
+| `FANART_LANGUAGES` | `en,00` | Art languages to prefer after Plex's own. `00` is textless |
+| `FANART_MAX_PER_TYPE` | `20` | Most images of each kind to send. `0` for no limit |
+| `FANART_CACHE_TTL` | `86400` | Seconds to keep a show's fanart.tv record |
+| `FANART_TIMEOUT` | `10` | Seconds to wait for fanart.tv |
+| `FANART_API_BASE` | `https://webservice.fanart.tv/v3` | |
+
+TVmaze's own images give you posters and backgrounds. With a fanart.tv key
+(free at [fanart.tv](https://fanart.tv/)), fanart.tv's art is added too,
+including the two things TVmaze has nothing for: Logo and Square Art. Plex
+lists all of it under the show's **Edit → Poster / Background / Logo / Square
+Art**, and season posters under each season's Edit.
+
+| fanart.tv | Plex |
+|---|---|
+| `tvposter` | Poster |
+| `showbackground` | Background |
+| `hdtvlogo`, `clearlogo` | Logo |
+| `tvsquare` | Square Art |
+| `seasonposter` | Season poster, aired order only |
+| `seasonthumb` | Season background, aired order only |
+
+fanart.tv finds shows by their TheTVDB id, which TVmaze has for most shows. A
+show without one gets TVmaze's art only. TVmaze's poster and background stay
+first, so they stay the defaults; fanart.tv's are there to pick. Within each
+kind, Plex's language comes first, then `FANART_LANGUAGES` in order, most
+liked first. Backgrounds put textless art first. Art in other languages is
+only used when there's nothing in a wanted one.
+
+fanart.tv numbers seasons the way aired order does, so a season in an
+alternate order gets no fanart.tv art rather than art for a different season.
+
+Put the key here, not in a separate fanart.tv provider in the agent. Plex
+builds the Edit lists from the primary provider only; an additional provider
+can only fill a slot that's empty, with its first image.
+
+Art is never worth failing a request over. If fanart.tv is slow or down, the
+provider tries once more, then leaves fanart.tv alone for
+`TVMAZE_NEGATIVE_CACHE_TTL` seconds and sends TVmaze's art on its own. A
+show fanart.tv has nothing for is remembered as such. The keys are never
+logged or echoed; `/health` shows `fanart.enabled` and the cache counters.
+
 ## Ordering
 
 | Variable | Default | What it does |

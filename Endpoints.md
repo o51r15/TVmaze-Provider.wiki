@@ -339,8 +339,10 @@ For a show, TVmaze's image types map like this:
 
 TVmaze's main image of each type goes first, then larger before smaller.
 Nothing TVmaze has fits Plex's Logo (`clearLogo`, a transparent PNG) or
-Square Art (`backgroundSquare`), so those come from another provider in the
-agent, such as a fanart.tv one, or stay empty.
+Square Art (`backgroundSquare`). With `FANART_API_KEY` set, fanart.tv's
+posters, backgrounds, logos and square art follow TVmaze's, and an aired-order
+season gets fanart.tv's season posters after TVmaze's. See
+[Configuration](Configuration#fanarttv-artwork-optional).
 
 ## Paging
 
