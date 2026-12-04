@@ -327,6 +327,21 @@ empty if there's no art. Season posters come from TVmaze's seasons, which
 follow aired order, so a season in an alternate order gets none rather than
 the wrong one.
 
+For a show, TVmaze's image types map like this:
+
+| TVmaze | Plex type | Plex field |
+|---|---|---|
+| `poster` | `coverPoster` | Poster |
+| `background` | `background` | Background |
+| `typography` | not sent | a flat JPG, black text on white, so it would show as a white box in Plex's Logo |
+| `banner` | not sent | Plex drops banners from a provider |
+| untyped | not sent | could be anything |
+
+TVmaze's main image of each type goes first, then larger before smaller.
+Nothing TVmaze has fits Plex's Logo (`clearLogo`, a transparent PNG) or
+Square Art (`backgroundSquare`), so those come from another provider in the
+agent, such as a fanart.tv one, or stay empty.
+
 ## Paging
 
 Plex sends paging as the `X-Plex-Container-Start` and `X-Plex-Container-Size`

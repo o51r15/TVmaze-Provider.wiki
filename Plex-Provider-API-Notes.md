@@ -215,6 +215,11 @@ in the logs that prompted this note.
 Implement it. Likewise `/extras`: return an empty container rather than
 letting it 404.
 
+Which image types Plex keeps, as tested on 1.43.6 with the TheTVDB
+provider: `coverPoster` fills Poster, `background` Background, `clearLogo`
+Logo and `backgroundSquare` Square Art. `banner` is accepted in the response
+and then dropped, so there's no point sending it.
+
 ## Rating keys are yours, but constrain them
 
 Plex treats the rating key as an opaque string and round-trips it. It becomes
