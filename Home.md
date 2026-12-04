@@ -29,7 +29,13 @@ From 1.1.0, a fanart.tv API key adds fanart.tv's posters, backgrounds, logos
 and square art to TVmaze's, so Plex can offer them under the show's Edit.
 It's optional. See [Configuration](Configuration#fanarttv-artwork-optional).
 
-It runs in Docker, on x86-64 and, from 1.0.1, ARM64.
+From 1.2.0, shows play their theme music, crew appear under Writer, Director
+and Producer, seasons carry their summary and premiere date, and each
+episode's guest stars, writers and directors can be filled in too. See
+[Configuration](Configuration#metadata-shaping).
+
+It runs in Docker, on x86-64 and, from 1.0.1, ARM64, and from 1.2.0 as a
+Windows exe attached to each release.
 
 ## Coming from another agent
 

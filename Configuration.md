@@ -160,19 +160,59 @@ searched instead.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `TVMAZE_INCLUDE_CAST` | `true` | Emit a `Role` array |
-| `TVMAZE_INCLUDE_CREW` | `false` | Add crew after the cast, with their job as the role |
-| `TVMAZE_MAX_CAST` | `40` | Cap on cast and crew entries together |
+| `TVMAZE_INCLUDE_CAST` | `true` | The cast, as Plex's `Role` |
+| `TVMAZE_INCLUDE_CREW` | `true` | Crew under `Writer`, `Director` and `Producer` |
+| `TVMAZE_EPISODE_PEOPLE` | `false` | Guest stars, writers and directors on every episode of a show refresh |
+| `TVMAZE_THEME_MUSIC` | `true` | A `theme` from Plex's theme library |
+| `TVMAZE_THEME_BASE` | `https://tvthemes.plexapp.com` | Where themes are looked up |
+| `TVMAZE_THEME_CACHE_TTL` | `604800` | How long a show's theme check is remembered, seconds |
+| `TVMAZE_MAX_CAST` | `40` | Cap on cast entries |
 | `TVMAZE_COLLECTIONS_FROM_NETWORKS` | `false` | A collection per network or streaming service |
 | `TVMAZE_COLLECTIONS_FROM_GENRES` | `false` | A collection per genre |
 
 Cast thumbnails are the actor's own photo, falling back to the character's
 picture when TVmaze has no photo. That's the same as `TVDB_CAST_IMAGE_TYPE=person`
-on the TheTVDB provider.
+on the TheTVDB provider. An actor credited with two characters gets one entry,
+with both: "Mal / Twin".
 
-Crew is off by default because TVmaze's crew lists are long: every executive
-and associate producer, not just the creators. It's only added while cast is
-on.
+Crew goes under its own headings, by TVmaze's job name:
+
+| TVmaze job | Plex |
+|---|---|
+| Creator, Developer, Writer, Story By, Teleplay By | Writer |
+| Director | Director |
+| Executive Producer, Producer, Showrunner | Producer |
+
+The job is kept as the role where the heading doesn't already say it: Joss
+Whedon is under Writer as "Creator". Everything else on TVmaze's crew lists
+(casting, art direction, associate and line producers, music) has no Plex
+heading and isn't sent. Before 1.2.0 crew was off by default and went into the
+cast list; set `TVMAZE_INCLUDE_CREW=false` to leave it out.
+
+The show's network, or its streaming service when it has no network, fills
+Plex's `Network`, and that network's country fills `Country`. `studio` is
+still set to the same name, as before.
+
+### Theme music
+
+Plex keeps a library of show themes keyed by the TheTVDB id, and its provider
+docs use exactly that URL for a show's `theme`. TVmaze has the TheTVDB id for
+most shows, so the provider checks whether Plex has a theme for it and sends
+the URL if so. The answer, either way, is remembered for
+`TVMAZE_THEME_CACHE_TTL`. A show without a TheTVDB id gets no theme. A failed
+check isn't remembered, so the next refresh tries again.
+
+### Episode people
+
+Each TVmaze episode record carries the episode's guest cast and guest crew.
+On a single-episode refresh they're always sent: guest stars as `Role`,
+writers and directors under their headings. TVmaze's episode *lists* don't
+carry them, and a show refresh only reads lists, so filling every episode
+costs one more TVmaze call per episode. That's what `TVMAZE_EPISODE_PEOPLE`
+turns on. The calls are paced like the rest and cached for
+`TVMAZE_EPISODE_CACHE_TTL`, so a big library's first refresh is slower
+(roughly half a second an episode) and later ones aren't. A call that fails
+leaves that episode without people; it never fails the list.
 
 ## Rate limit and caching
 
@@ -219,11 +259,26 @@ evictions, upstream calls, coalesced requests and rate-limit waits.
 | `TVMAZE_RETRIES` | `3` | Attempts on a transport failure, `5xx` or `429` |
 | `TVMAZE_IDENTIFIER` | `tv.plex.agents.custom.tvmaze` | The provider's identifier. Changing it means every show has to match again |
 | `TVMAZE_TITLE` | `TVmaze` | The agent name in Plex, and the start of each order's name in the Episode ordering menu |
-| `TVMAZE_VERSION` | `1.1.0` | Reported in the manifest |
+| `TVMAZE_VERSION` | `1.2.0` | Reported in the manifest |
 | `TVMAZE_LOG_LEVEL` | `INFO` | `DEBUG` logs every request Plex sends, including the match hints and the order it asked for |
 
 `TVMAZE_IDENTIFIER` must start with `tv.plex.agents.custom.` or Plex rejects
 the registration.
+
+## Windows
+
+The Windows exe reads every setting on this page from `tvmaze-provider.env`
+next to itself, plus four of its own:
+
+| Variable | Default | What it does |
+|---|---|---|
+| `TVMAZE_HOST` | `0.0.0.0` | Address to listen on |
+| `PORT` | `8082` | Port to listen on |
+| `TVMAZE_LOG_FILE` | `true` | Also log to `tvmaze-provider.log`, rolled at 5 MB, three kept |
+| `TVMAZE_LOG_LEVEL` | `INFO` | Same as Docker |
+
+`windows/README.md` in the repo covers running it, and running it next to the
+Docker provider.
 
 ## A note on int settings
 

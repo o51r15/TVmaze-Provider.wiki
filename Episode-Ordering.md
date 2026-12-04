@@ -105,12 +105,13 @@ switch the show to DVD order, `S01E01` becomes Serenity, so the DVD title
 lands on the file that's actually The Train Job. Name the files for the order
 you pick.
 
-## Season posters
+## Season posters and details
 
-TVmaze's season pictures belong to the aired seasons. In aired order each
-season gets its poster. In an alternate order the seasons can be split
-differently, so they get none rather than a poster for the wrong season, and
-Plex shows the show's poster instead.
+TVmaze's seasons belong to aired order: each has a poster, a summary, a
+premiere date and sometimes a name of its own ("Book One: Water"). In aired
+order each season gets all of them. In an alternate order the seasons can be
+split differently, so they get none rather than another season's poster or
+summary: Plex shows the show's poster, and the season is called "Season 1".
 
 ## Orders set by another provider
 
