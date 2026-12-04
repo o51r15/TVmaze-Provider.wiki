@@ -137,12 +137,16 @@ A show document can include a `SeasonType` list:
 Plex lists the `title` values in the show's **Edit → Advanced → Episode
 ordering**. `id` has to be plain ASCII. When the user picks one and refreshes,
 Plex sends it back on the show request as `episodeOrder`. Plex's metadata docs
-call the parameter `episodeOrdering`, but what Plex 1.43.5 actually sent was
-`episodeOrder`, so read both:
+call the parameter `episodeOrdering`, but what Plex 1.43.5 and 1.43.6 actually
+sent was `episodeOrder`, so read both. A real one from 1.43.6:
 
 ```
-GET /library/metadata/show-180?episodeOrder=tvmazeAlt1&includeChildren=1&updating=1&...
+GET /tvmaze/library/metadata/show-180?episodeOrder=tvdbDvd&includeChildren=1&updating=1&X-Plex-Country=US&X-Plex-Language=en-US&X-Plex-Text-Format=markdown
 ```
+
+That `tvdbDvd` is a TheTVDB order, left on the show from before the library
+switched providers. Plex keeps a show's chosen order through an agent change,
+so a provider can be asked for another provider's ids.
 
 Two things that matter:
 
@@ -156,6 +160,22 @@ Two things that matter:
 
 Plex stores each show's menu. A change to what a provider lists shows up only
 after a Refresh Metadata on that show.
+
+### Where Plex keeps the menu, and whose it uses
+
+Found in Plex 1.43.6's database and confirmed by testing. Each menu entry is
+stored as a tag (tag type 322) whose key is the `id` and whose name is the
+`title`, linked to the show. Two things follow that a provider can't change:
+
+- **A combined agent takes the menu from its first provider only.** With
+  TheTVDB, TVmaze and Plex's own agent combined in one agent, the menu came
+  from whichever was first in the list. Moving TVmaze to the top made the
+  TVmaze orders appear.
+- **A show in more than one library shares one menu.** Copies of a show with
+  the same GUID in different libraries share their settings, and the Episode
+  ordering menu for any copy is taken from the first one, so a test library
+  shows the main library's menu. Deleting and re-adding the second library
+  doesn't change it, because it isn't stored there.
 
 ## An empty 200 is authoritative, and permanent
 

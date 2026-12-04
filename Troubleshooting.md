@@ -41,6 +41,26 @@ on the show before looking again. If the menu shows nothing from TVmaze at
 all, check that the library's agent is the one using `/tvmaze` as its primary
 provider.
 
+## The Episode ordering menu shows another provider's orders
+
+You open a show's **Edit → Advanced → Episode ordering** and see TheTVDB or
+The Movie Database orders instead of TVmaze's, though the library is on the
+TVmaze agent. Two Plex behaviours cause this, and neither is the provider's.
+
+If the library uses a combined agent, Plex takes the menu from the first
+provider in it. Move TVmaze to the top of the agent's provider list, then run
+Refresh Metadata on the show.
+
+If the same show is in another library, every copy shares one menu, taken
+from the first copy. A test library will show your main library's menu,
+whatever agent the test library uses. Fix the main library's copy, as above,
+and refresh it.
+
+The other provider's entries aren't useless meanwhile. This provider reads
+them: a TheTVDB aired or DVD order is served as TVmaze's aired order or DVD
+release list. Only TheTVDB's absolute order gets nothing, since TVmaze has no
+absolute order.
+
 ## Episodes lost their metadata after changing the order
 
 The order you picked doesn't include them: TVmaze's version of that list stops

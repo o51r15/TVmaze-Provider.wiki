@@ -256,17 +256,21 @@ The show document also carries `Guid` entries for the show's TheTVDB and IMDb
 ids (`tvdb://78874`, `imdb://tt0303461`) when TVmaze has them.
 
 When a show is set to one of those orders, Plex adds `episodeOrder` to the
-show request. This is the form Plex 1.43.5 sent the TheTVDB provider, with
-this provider's ids:
+show request, as `episodeOrder=tvmazeAlt1` for TVmaze alternate list 1. With
+no order set it leaves the parameter out. These are real requests from Plex
+1.43.6, the second for a show whose DVD order was carried over from the
+TheTVDB provider:
 
 ```
-GET /tvmaze/library/metadata/show-180?episodeOrder=tvmazeAlt1&includeChildren=1&updating=1&X-Plex-Country=US&X-Plex-Language=en-US
+GET /tvmaze/library/metadata/show-180?includeChildren=1&X-Plex-Country=US&X-Plex-Language=en-US&X-Plex-Text-Format=markdown
+GET /tvmaze/library/metadata/show-180?episodeOrder=tvdbDvd&includeChildren=1&updating=1&X-Plex-Country=US&X-Plex-Language=en-US&X-Plex-Text-Format=markdown
 ```
 
-`tvmazeAlt1` means TVmaze alternate list 1. An order set by another provider
-is read too: any `...Airing` value is aired order, and a TheTVDB `tvdbDvd` is
-the show's DVD release list if it has one. Asking for an order the show doesn't
-have returns no seasons, which is what Plex's documentation asks for.
+An order set by another provider is read too: any `...Airing` value is aired
+order, and a TheTVDB `tvdbDvd` is the show's DVD release list if it has one.
+The request above was answered with `season-180-alt1-1`, Serenity first.
+Asking for an order the show doesn't have returns no seasons, which is what
+Plex's documentation asks for.
 
 Keys:
 

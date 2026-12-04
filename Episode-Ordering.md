@@ -122,6 +122,15 @@ if it has one. Anything else, such as TheTVDB's absolute order, isn't an order
 TVmaze has, and following Plex's docs the show then gets no seasons until you
 pick one of the TVmaze orders and refresh.
 
+## Combined agents and shows in two libraries
+
+If the library's agent combines several providers, Plex builds the Episode
+ordering menu from the first one only, so put TVmaze first if you want its
+orders. And a show that's in more than one library has one menu shared by all
+its copies, taken from the first. If the menu lists another provider's orders,
+[Troubleshooting](Troubleshooting#the-episode-ordering-menu-shows-another-providers-orders)
+has the fix.
+
 ## Switching an existing library
 
 Changing a library's agent isn't free. Plex's own migration note says
