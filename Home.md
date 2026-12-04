@@ -25,6 +25,10 @@ Episode ordering**, and you pick one per show.
 TVmaze's public API is open, so there's no key to get. Premium members can
 add theirs, but nothing needs it. See [Configuration](Configuration).
 
+From 1.1.0, a fanart.tv API key adds fanart.tv's posters, backgrounds, logos
+and square art to TVmaze's, so Plex can offer them under the show's Edit.
+It's optional. See [Configuration](Configuration#fanarttv-artwork-optional).
+
 It runs in Docker, on x86-64 and, from 1.0.1, ARM64.
 
 ## Coming from another agent
@@ -41,4 +45,5 @@ details.
 Show and episode data comes from [TVmaze](https://www.tvmaze.com) under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Wrong titles,
 missing episodes and alternate lists are fixed on TVmaze itself, which anyone
-can edit.
+can edit. The optional artwork comes from [fanart.tv](https://fanart.tv/) and
+its contributors.

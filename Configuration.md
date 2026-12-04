@@ -219,7 +219,7 @@ evictions, upstream calls, coalesced requests and rate-limit waits.
 | `TVMAZE_RETRIES` | `3` | Attempts on a transport failure, `5xx` or `429` |
 | `TVMAZE_IDENTIFIER` | `tv.plex.agents.custom.tvmaze` | The provider's identifier. Changing it means every show has to match again |
 | `TVMAZE_TITLE` | `TVmaze` | The agent name in Plex, and the start of each order's name in the Episode ordering menu |
-| `TVMAZE_VERSION` | `1.0.1` | Reported in the manifest |
+| `TVMAZE_VERSION` | `1.1.0` | Reported in the manifest |
 | `TVMAZE_LOG_LEVEL` | `INFO` | `DEBUG` logs every request Plex sends, including the match hints and the order it asked for |
 
 `TVMAZE_IDENTIFIER` must start with `tv.plex.agents.custom.` or Plex rejects
