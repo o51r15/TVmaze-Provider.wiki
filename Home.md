@@ -34,6 +34,12 @@ and Producer, seasons carry their summary and premiere date, and each
 episode's guest stars, writers and directors can be filled in too. See
 [Configuration](Configuration#metadata-shaping).
 
+From 1.2.1, seasons get their own posters in Plex, seasons matched by title
+no longer land on a different show with the same name, and titles like
+"Shameless (US)" match. Theme music is off by default, because Plex's theme
+library now refuses outside requests. See
+[Troubleshooting](Troubleshooting#seasons-on-a-different-show-with-the-same-name).
+
 It runs in Docker, on x86-64 and, from 1.0.1, ARM64, and from 1.2.0 as a
 Windows exe attached to each release.
 

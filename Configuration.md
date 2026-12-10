@@ -156,6 +156,19 @@ GUIDs are always used, whatever this setting says.
 id the provider can read and no show title, the show's folder name is
 searched instead.
 
+A trailing `(US)` or `(UK)` on a title or folder is taken off before
+searching, since TVmaze's search finds nothing for "Shameless (US)", and is
+then used to choose that country's show. A year only counts in brackets,
+"Firefly (2002)", or in a release-style filename such as
+`Firefly.2002.S01E01.mkv`, so a show called 1923 isn't searched as a year. A
+search that finds nothing is tried once more without punctuation, for folder
+spellings like "Harry Potter - Wizards of Baking".
+
+A season matched by title only goes to a show with that name, and is left
+unmatched rather than guessed when same-named shows can't be told apart by
+the year Plex sends or a country tag. [Troubleshooting](Troubleshooting#wrong-show-matched)
+has the details.
+
 ## Metadata shaping
 
 | Variable | Default | What it does |
@@ -163,7 +176,7 @@ searched instead.
 | `TVMAZE_INCLUDE_CAST` | `true` | The cast, as Plex's `Role` |
 | `TVMAZE_INCLUDE_CREW` | `true` | Crew under `Writer`, `Director` and `Producer` |
 | `TVMAZE_EPISODE_PEOPLE` | `false` | Guest stars, writers and directors on every episode of a show refresh |
-| `TVMAZE_THEME_MUSIC` | `true` | A `theme` from Plex's theme library |
+| `TVMAZE_THEME_MUSIC` | `false` | A `theme` from Plex's theme library. Off from 1.2.1: see below |
 | `TVMAZE_THEME_BASE` | `https://tvthemes.plexapp.com` | Where themes are looked up |
 | `TVMAZE_THEME_CACHE_TTL` | `604800` | How long a show's theme check is remembered, seconds |
 | `TVMAZE_MAX_CAST` | `40` | Cap on cast entries |
@@ -201,6 +214,14 @@ most shows, so the provider checks whether Plex has a theme for it and sends
 the URL if so. The answer, either way, is remembered for
 `TVMAZE_THEME_CACHE_TTL`. A show without a TheTVDB id gets no theme. A failed
 check isn't remembered, so the next refresh tries again.
+
+From 1.2.1 this is off by default. As of December 2026, `tvthemes.plexapp.com`
+answers every request with a Cloudflare block page (HTTP 403), from home
+connections, servers and VPNs alike, so the checks found nothing and only
+cost time. Turn it on with `TVMAZE_THEME_MUSIC=true` if that changes. When the
+theme library refuses a request, or answers with a web page instead of audio,
+the provider logs one warning and leaves it alone for
+`TVMAZE_NEGATIVE_CACHE_TTL` seconds rather than asking again for every show.
 
 ### Episode people
 
@@ -259,7 +280,7 @@ evictions, upstream calls, coalesced requests and rate-limit waits.
 | `TVMAZE_RETRIES` | `3` | Attempts on a transport failure, `5xx` or `429` |
 | `TVMAZE_IDENTIFIER` | `tv.plex.agents.custom.tvmaze` | The provider's identifier. Changing it means every show has to match again |
 | `TVMAZE_TITLE` | `TVmaze` | The agent name in Plex, and the start of each order's name in the Episode ordering menu |
-| `TVMAZE_VERSION` | `1.2.0` | Reported in the manifest |
+| `TVMAZE_VERSION` | `1.2.1` | Reported in the manifest |
 | `TVMAZE_LOG_LEVEL` | `INFO` | `DEBUG` logs every request Plex sends, including the match hints and the order it asked for |
 
 `TVMAZE_IDENTIFIER` must start with `tv.plex.agents.custom.` or Plex rejects

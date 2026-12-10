@@ -228,8 +228,10 @@ then an id hint in the name (`{tvmaze-180}`, `{tvdb-78874}`,
 `{imdb-tt0303461}`), then a GUID from the library's previous agent
 (`com.plexapp.agents.thetvdb://78874`, `tvdb://`, HAMA's `tvdb-` ids,
 `imdb://`). TheTVDB and IMDb ids are looked up on TVmaze. It only searches by
-title if there isn't one. TVmaze's search takes no year, so a year in the hint
-moves the show that premiered that year to the top.
+title if there isn't one. TVmaze's search takes no year or country, so the
+results are put in order here: shows with the title as their name first, then
+the one that premiered in the hint's year, then the one from the country in a
+`(US)`-style tag, otherwise TVmaze's order.
 
 Plex matches the **show**, then asks for its seasons with
 `includeChildren=1`. It doesn't send episode matches.
@@ -237,8 +239,17 @@ Plex matches the **show**, then asks for its seasons with
 A season match says which show it belongs to through `parentGuid`. If that's
 an id the provider can't read, such as a `plex://` id left by Plex's own
 agent, the show is found by searching its title (`parentTitle`), or its folder
-name when that's all Plex sent, and the result whose name matches wins. Before
-1.0.1 such a season got no match at all.
+name when that's all Plex sent. Only a show with that name counts (or, when no
+result has it as its main name, one of its other names on TVmaze, which is how
+a Japanese title finds its show). `parentYear`, or a bracketed year in the
+title or folder, picks between same-named shows, allowing a year either way,
+and a `(US)`-style tag rules out other countries. If that leaves no single
+show, the season gets no match rather than a guess. Before 1.0.1 such a season
+got no match at all; from 1.0.1 to 1.2.0 it went to the first result. An IMDb
+`parentGuid` (`imdb://tt…`) is looked up on TVmaze instead of searched.
+
+If TVmaze doesn't answer while a match is looked up, the answer is a `503`
+that Plex retries, never an empty match it would keep.
 
 ### `GET /tvmaze/library/metadata/<ratingKey>`
 

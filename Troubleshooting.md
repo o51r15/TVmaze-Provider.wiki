@@ -111,14 +111,38 @@ files from the library and re-add them, after the underlying cause is fixed.
 
 Whole seasons of "Episode 1", "Episode 2"… are the commonest case, often in a
 library that used Plex's own agent before. Before 1.0.1 a season whose show
-came with a `plex://` id, or with only a title, got no match. Update to 1.0.1
-or later, then run **Fix Match** on the show and pick the same show. That
-matches its seasons properly, and seasons added later match on their own. With
-1.0.1 the log shows the fallback working:
+came with a `plex://` id, or with only a title, got no match. Update to 1.2.1,
+then run **Fix Match** on the show and pick the same show. That matches its
+seasons properly, and seasons added later match on their own. The log shows
+the fallback working:
 
 ```
-INFO tvmaze_provider.series: [tvmaze] season match: show 180 found by searching 'Firefly'
+INFO tvmaze_provider.series: [tvmaze] season match: show 180 found by searching 'Firefly' (no year)
 ```
+
+For a whole library, `tools/rematch_unmatched.py` (from 1.2.1) finds every show
+with placeholder seasons or episodes and re-matches it to the TVmaze show it
+already has. Restart Plex Media Server first, run it without `--apply` to see
+what it would do, then with `--apply`. With Docker it's in the image:
+
+```
+docker exec -e PLEX_TOKEN tvmaze-provider python tools/rematch_unmatched.py --plex http://<plex-ip>:32400
+```
+
+Outside the container, pass `--provider http://<provider-ip>:8082/tvmaze` so
+it can check a show's title and year before moving it. The [README](https://github.com/o51r15/TVmaze-Provider#recovering-unmatched-seasons)
+has the rest.
+
+Since 1.2.1 a season can also be left unmatched on purpose: when its show is
+known only by a title that more than one TVmaze show has (Doctor Who, Scrubs,
+The Office) and neither the year Plex sends nor a `(US)`-style tag settles it,
+the log says so:
+
+```
+INFO tvmaze_provider.series: [tvmaze] season match: no single show named 'Doctor Who' among 10 results; leaving the season unmatched rather than guess
+```
+
+Fix Match the show to the right one, or put `{tvmaze-…}` in its folder name.
 
 Other causes worth checking: the provider answered an empty `200` during an
 outage (it should answer `503`, so that's a bug worth reporting), or the order
@@ -143,6 +167,22 @@ the folder name you expect.
 
 A show whose title has dots in it, like "Marvel's Agents of S.H.I.E.L.D.",
 didn't match by title before 1.0.1. Update, then Fix Match.
+
+### Seasons on a different show with the same name
+
+From 1.0.1 to 1.2.0, a season whose show Plex knew only by title (a `plex://`
+id from Plex's own agent) went to the first TVmaze search result when no
+result had the exact name, and the year Plex sends with the season was never
+read. A remake or reboot with the same name could get the season, and its
+episodes then took that show's titles: tested against TVmaze, the 1994 *Magic
+Knight Rayearth* went to the 2026 series and the 1963 *Doctor Who* to the 2005
+one. 1.2.1 fixes this, but updating doesn't undo a wrong match: use **Fix
+Match** on the show. The log names every season matched by title
+(`season match: show … found by searching`), which helps find them.
+
+Titles with a country tag, like "Shameless (US)" or "House of Cards (US)",
+found nothing at all before 1.2.1: TVmaze's search answers nothing with the
+tag in it. Update, then Fix Match.
 
 ### Coming from another agent
 
