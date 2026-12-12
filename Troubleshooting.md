@@ -130,8 +130,27 @@ docker exec -e PLEX_TOKEN tvmaze-provider python tools/rematch_unmatched.py --pl
 ```
 
 Outside the container, pass `--provider http://<provider-ip>:8082/tvmaze` so
-it can check a show's title and year before moving it. The [README](https://github.com/o51r15/TVmaze-Provider#recovering-unmatched-seasons)
-has the rest.
+it can check a show's title and year before moving it, or set
+`TVMAZE_PROVIDER_URL`. Inside the container it reaches the provider at
+`http://127.0.0.1:8082/tvmaze` on its own.
+
+A show still on Plex's own `plex://` id is only re-matched when the TVmaze
+show its seasons are on has the show's title and a year within one of the
+show's. If the provider can't be reached, or the show doesn't look right, it's
+listed for Fix Match and left alone. So are shows with nothing matched at all,
+or with seasons from different TVmaze shows.
+
+The script reads your Plex token from `PLEX_TOKEN`, so it stays out of your
+shell history, and never prints it. Outside Docker it needs Python 3.9 or newer
+and nothing outside the standard library. On Windows, set the token in
+PowerShell with `$env:PLEX_TOKEN = "<token>"` (in cmd, `set PLEX_TOKEN=<token>`),
+then run `python rematch_unmatched.py --plex http://<plex-ip>:32400`.
+
+It only checks TV libraries on the provider's agent, and prints a
+`<library>: checking N shows` line for each. If none is on the agent, it lists
+your libraries and their agents instead. `--library "TV Shows"` limits it to
+one library, and `--agent` is for a provider whose `TVMAZE_IDENTIFIER` you
+changed.
 
 Since 1.2.1 a season can also be left unmatched on purpose: when its show is
 known only by a title that more than one TVmaze show has (Doctor Who, Scrubs,
