@@ -169,13 +169,56 @@ unmatched rather than guessed when same-named shows can't be told apart by
 the year Plex sends or a country tag. [Troubleshooting](Troubleshooting#wrong-show-matched)
 has the details.
 
+### Match scores
+
+Plex applies the top result of an automatic match whatever its score, so
+an automatic match only gets results the provider is sure of. Fix Match
+still lists every result, best first. The scores, the same as the TheTVDB
+provider's:
+
+| Result | Score |
+|---|---|
+| Named like the title, within a year of its year (or no year given) | 100, then 98, ... down to 82 |
+| Named like the title, no year on TVmaze | 75 |
+| Named like the title, years off, or from another country than a `(US)` tag says | 60 |
+| Anything else | 50 and down |
+
+Only 82 and up counts as sure. A show TVmaze doesn't have is left unmatched
+rather than matched to whatever its search returned first; Fix Match lists
+those results, scored as guesses. "Named like" allows for a leading "The",
+"A" or "An" and "&" written as "and": "Fall Guy" is TVmaze's "The Fall Guy".
+A show named exactly as written comes ahead of one that only matches that
+way. Results within a year of the folder's year rank first, so a folder that
+says 2023 for a show that premiered in 2024 isn't beaten by an older show of
+the same name.
+
+When TVmaze finds nothing named like the title, it's searched again without
+a leading article, with "&" as "and" and as a space, and without its last
+one to three words, keeping only shows named like the whole title. A long
+title that finds nothing at all is tried in pieces, the part after a colon
+or dash first, keeping only shows whose name holds every piece.
+
+Plex keeps an item's ids after an Unmatch and sends them with the next
+match, so a wrong match used to come straight back. An id that arrives with
+the item (a `tvdb://`, `imdb://` or this provider's own guid) is only used
+when the show fits the item: within a year of its year, or, with no year,
+named like its title. An id written in the folder or file name, like
+`{tvmaze-180}`, was put there on purpose and is always used.
+
+A title with a slash, like "Love/Hate", is a title, not a path. A year is
+read from a release-style filename's last year before its tags, so
+`The.Expanse.2015.S01E01.mkv` is 2015 and `1923.S01E01.mkv` has no year.
+
 ## Metadata shaping
 
 | Variable | Default | What it does |
 |---|---|---|
 | `TVMAZE_INCLUDE_CAST` | `true` | The cast, as Plex's `Role` |
 | `TVMAZE_INCLUDE_CREW` | `true` | Crew under `Writer`, `Director` and `Producer` |
-| `TVMAZE_EPISODE_PEOPLE` | `false` | Guest stars, writers and directors on every episode of a show refresh |
+| `TVMAZE_EPISODE_PEOPLE` | `true` | Guest stars, writers and directors on every episode of a show refresh |
+| `TVMAZE_EPISODE_PEOPLE_BUDGET` | `30` | Most seconds one request spends fetching them |
+| `TVMAZE_GUID_IMDB` | `true` | The show's IMDb id in its `Guid` list |
+| `TVMAZE_GUID_TVDB` | `true` | The show's TheTVDB id in its `Guid` list |
 | `TVMAZE_THEME_MUSIC` | `false` | A `theme` from Plex's theme library. Off from 1.2.1: see below |
 | `TVMAZE_THEME_BASE` | `https://tvthemes.plexapp.com` | Where themes are looked up |
 | `TVMAZE_THEME_CACHE_TTL` | `604800` | How long a show's theme check is remembered, seconds |
@@ -206,6 +249,12 @@ The show's network, or its streaming service when it has no network, fills
 Plex's `Network`, and that network's country fills `Country`. `studio` is
 still set to the same name, as before.
 
+Each show, and each match result, carries a `Guid` list with the show's IMDb
+and TheTVDB ids (`imdb://tt0303461`, `tvdb://78874`). Seerr reads ids only
+from this list, and Kometa, Tautulli and the like read it too. TVmaze has no
+TMDB ids, so there's no `tmdb://`. Each id has its own switch; a value that
+isn't a valid id is left out.
+
 ### Theme music
 
 Plex keeps a library of show themes keyed by the TheTVDB id, and its provider
@@ -230,10 +279,18 @@ On a single-episode refresh they're always sent: guest stars as `Role`,
 writers and directors under their headings. TVmaze's episode *lists* don't
 carry them, and a show refresh only reads lists, so filling every episode
 costs one more TVmaze call per episode. That's what `TVMAZE_EPISODE_PEOPLE`
-turns on. The calls are paced like the rest and cached for
-`TVMAZE_EPISODE_CACHE_TTL`, so a big library's first refresh is slower
-(roughly half a second an episode) and later ones aren't. A call that fails
-leaves that episode without people; it never fails the list.
+does, on by default from 1.3.0 (the TheTVDB provider turned its own on too).
+The calls are paced like the rest and cached for `TVMAZE_EPISODE_CACHE_TTL`.
+
+TVmaze allows about two calls a second, so a cold 250-episode season would
+take two minutes, and Plex gives up on a request after about 90 seconds. So
+each request spends at most `TVMAZE_EPISODE_PEOPLE_BUDGET` seconds fetching
+people. Episodes already cached always get theirs; the ones past the limit go
+out without people this time and get them on a later refresh, once the cache
+has them. The log says how many were left (`episode people: N of M episodes
+left for a later refresh`). A call that fails leaves that episode without
+people; it never fails the list. Set `TVMAZE_EPISODE_PEOPLE=false` to save
+the calls.
 
 ## Rate limit and caching
 
@@ -245,6 +302,8 @@ leaves that episode without people; it never fails the list.
 | `TVMAZE_EPISODE_CACHE_TTL` | `86400` | Episode lists and alternate lists |
 | `TVMAZE_NEGATIVE_CACHE_TTL` | `300` | How long a known-absent record is remembered |
 | `TVMAZE_CACHE_MAX_ENTRIES` | `2000` | Hard ceiling, oldest evicted first |
+| `TVMAZE_CACHE_FILE` | | Also keep the cache in this file. Off unless set |
+| `TVMAZE_CACHE_FILE_MAX_MB` | `500` | Size cap for that file, oldest dropped first |
 
 TVmaze allows at least 20 calls every 10 seconds from one IP address and
 answers `429` past that. The provider paces its own calls to stay inside that
@@ -269,6 +328,29 @@ negative: a blip should not make a show look absent for the next five minutes.
 
 `/health` reports live counters: hits, misses, negative hits, hit rate,
 evictions, upstream calls, coalesced requests and rate-limit waits.
+
+### Keeping the cache in a file
+
+The cache lives in memory, so a restart or an update starts it empty, and
+the next library refresh fetches everything from TVmaze again at 20 calls
+per 10 seconds. With `TVMAZE_CACHE_FILE` set, the cache is kept in that
+SQLite file as well. Memory stays in front with the same TTLs; the file only
+answers what memory doesn't have, and every entry keeps the time it was first
+stored, so a restart never makes anything live longer than it would have.
+fanart.tv's cache shares the file. Entries are compressed, and the file is
+capped by `TVMAZE_CACHE_FILE_MAX_MB`, oldest dropped first.
+
+In Docker, mount a folder on `/data` and set `TVMAZE_CACHE_FILE=/data/cache.db`.
+The container runs as uid 1000, so a bind-mounted folder must be writable by
+it (`sudo chown 1000:1000 data`); a named volume works as it is. The compose
+file has the lines, commented out. On Windows, a plain name such as
+`TVMAZE_CACHE_FILE=tvmaze-cache.db` puts the file next to the exe.
+
+Nothing that goes wrong with the file stops the provider. A folder it can't
+write to, a full disk or a locked file turns the file off with one log line
+and the cache carries on in memory; `/health` shows `cache.file.enabled` and
+the reason. A damaged file is moved aside to `cache.db.bad` and a new one
+started. The file layer is ported from the TheTVDB provider.
 
 ## Service
 

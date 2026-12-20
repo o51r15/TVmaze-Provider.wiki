@@ -187,6 +187,21 @@ the folder name you expect.
 A show whose title has dots in it, like "Marvel's Agents of S.H.I.E.L.D.",
 didn't match by title before 1.0.1. Update, then Fix Match.
 
+### A show stays unmatched
+
+From 1.3.0 an automatic match only takes a result the provider is sure of: a
+show named like the folder and within a year of its year. Before that, Plex
+took whatever came first, so a show TVmaze doesn't have, or one whose folder
+name doesn't look like TVmaze's, was matched to some other show and looked
+right. Now it stays unmatched. Use **Fix Match**: every result is listed
+there with its score, or add an id to the folder name as above. The scores are
+on the [Configuration](Configuration#match-scores) page.
+
+A show can also have gone wrong once and come straight back after an Unmatch:
+Plex keeps an item's ids and sends them with the next match. From 1.3.0 an id
+that arrives with the item is only used when the show fits it, so Unmatch and
+Fix Match now stick.
+
 ### Seasons on a different show with the same name
 
 From 1.0.1 to 1.2.0, a season whose show Plex knew only by title (a `plex://`
